@@ -13,7 +13,7 @@ function generateToken(id:string) {
 /// Api for REgister user
 /// api/auth/register
 
-export const registerUser = async (req: Request, res:Response):Promise<void> => {
+export const registerUser = async (req: Request, res:Response): Promise<void> => {
        const {name, email, password, phone, role} = req.body
 
         try {
@@ -117,6 +117,8 @@ export const getme = async (req:AuthRequest, res:Response):Promise<void> => {
         if (!req.user) {
            res.status(401).json({message:'Not Authorized'}) 
         }
+
+        
     } catch (error:any) {
         console.error(error);
         res.status(400).json({message:error.message})
