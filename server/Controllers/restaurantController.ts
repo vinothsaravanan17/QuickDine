@@ -1,5 +1,7 @@
 import { Request, Response } from "express";
 import { Restaurant } from "../model/Restaurant.js";
+import jwt from 'jsonwebtoken';
+import { User } from "../model/Users.js";
 
 /// Get All Restaurant with Search and Filter
 /// GET/ api/ restaurant
@@ -80,7 +82,36 @@ export const GetRestaurantsByslug = async (
   res: Response,
 ): Promise<void> => {
   try {
+    const restaurants = await Restaurant.findOne({slug: req.params.slug})
 
+    if (!restaurants) {
+       res.status(404).json({message:'restaurants Not Found'})
+       return
+    }
+
+    if (restaurants.status !== 'approved') {
+       let isAuthorized = false
+      if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+          try {
+
+             const token = req.headers.authorization.split(' ')[1];
+             const decode = jwt.verify(token, process.env.JWT_SECRET as string) as {id: string};
+             const user = await User.findById(decode.id);
+             if(user && (user.role === 'admin' || (user?.role === 'owner' && restaurants.owner.toString() ===  user._id.toString()))){
+                isAuthorized = true          
+             }
+
+          } catch (err) {
+            
+          }
+       }
+
+       if(!isAuthorized){
+          res.status(404).json({message:'restaurant Not Found or pending approval'})
+           return 
+       }
+
+    }
 
   } catch (error: any) {
     console.error(error);
